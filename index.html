@@ -1,0 +1,341 @@
+<title>Mercury landing prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a faithful, animated build of Nya's own Figma landing page
+   IDEA the Figma frame itself, every layer exported 1:1 and placed on a 1440px stage
+   PICTURE the hero key art, zooming in on load and drifting on scroll
+   COLOUR fixed dark world from the design: ground #111, white ink, slate #292b35 rules
+   TYPE the design's own lettering, exported as images so it matches exactly
+   LAYOUT 1440 x 5119 stage scaled to the window width, like Figma's "fit width" */
+:root{color-scheme:dark;--e:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#111;overflow-x:clip}
+body{padding:0 !important}
+#wrap{position:relative;width:100%;overflow:hidden;background:#111}
+#stage{position:absolute;left:0;top:0;width:1440px;height:5119px;transform-origin:0 0;overflow:hidden;background:#111}
+.l{position:absolute;display:block}
+img.l,.l img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.hero{position:absolute;left:0;top:0;width:1440px;height:1024px;overflow:hidden;background:#111}
+.hero.ready{background:#d9d9d9}
+#heroImg{left:0;top:0;width:1440px;height:1014px;will-change:transform}
+#heroImg>img{transform:scale(1.12);opacity:0;transition:transform 2.2s var(--e),opacity 1.4s ease-out}
+.go #heroImg>img{transform:none;opacity:1}
+.bg{position:absolute;left:0;width:1440px}
+a{text-decoration:none;color:inherit}
+a.l,button.l{cursor:pointer;background:none;border:0;padding:0;color:inherit}
+a.l:focus-visible,button.l:focus-visible{outline:1px solid #fff;outline-offset:4px}
+/* reveal + intro motion */
+.js .rv{opacity:0;transform:var(--from,translateY(40px));transition:opacity .9s ease-out var(--d,0s),transform 1.2s var(--e) var(--d,0s)}
+.js .rv.on{opacity:1;transform:none}
+.js .wipe{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s var(--e) var(--d,0s)}
+.js .wipe.on{clip-path:inset(0 0 0 0)}
+.js .zoom>img{transform:scale(1.06);transition:transform 1.6s var(--e) var(--d,0s)}
+.js .zoom.on>img{transform:none}
+/* nav */
+.nav .dash{position:absolute;height:1px;background:#fff;opacity:.5;transition:opacity .25s ease-out}
+.tx{font:500 13px/17px Barlow,'Helvetica Neue',Arial,sans-serif;letter-spacing:.27em;color:#fff;white-space:nowrap;text-transform:uppercase}
+span.tx.l{height:17px}
+.tr{margin-right:-.27em}
+.nav .tx{position:absolute;right:calc(var(--r) - .27em);top:4.7px}
+.nav .tx::after{content:"";position:absolute;left:0;right:.27em;top:8px;height:1px;background:#fff;transform:scaleX(0);transform-origin:left center;transition:transform .35s var(--e)}
+.nav:hover .tx::after,.nav:focus-visible .tx::after{transform:scaleX(1)}
+.row-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.logo-t{display:flex;align-items:center;gap:9px}
+.logo-t img{width:12px;height:12px;display:block;flex:none}
+.nav:hover .dash,.nav:focus-visible .dash{opacity:1}
+/* headline line reveal */
+.tl{position:absolute;left:0;width:346px;overflow:hidden}
+.tl img{display:block;width:100%;height:100%}
+.tl>span{position:absolute;left:0;width:346px;display:block}
+.js .tl>span{transform:translateY(var(--h));transition:transform 1.1s var(--e) var(--d,0s)}
+.js .tl>span.on{transform:none}
+/* language dropdown */
+.dd{position:absolute}
+.ddb{position:absolute;inset:0;cursor:pointer;background:none;border:0;padding:0}
+.ddb .chev{position:relative;display:inline-block;flex:none;margin-left:10px;top:0;width:6px;height:6px;border-right:1px solid #fff;border-bottom:1px solid #fff;transform:translateY(2px) rotate(-135deg);transition:transform .3s var(--e)}
+.dd.open .chev{transform:translateY(-2px) rotate(45deg)}
+.dd.open .ob{background:rgba(255,255,255,.12)}
+.ddm{position:absolute;bottom:calc(100% + 8px);left:0;right:0;margin:0;padding:6px 0;list-style:none;background:#111112;z-index:3;box-shadow:inset 0 0 0 1px #292b35;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .25s ease-out,transform .35s var(--e)}
+.dd.open .ddm{opacity:1;transform:none;pointer-events:auto}
+.ddm button{display:flex;align-items:center;gap:14px;width:100%;height:40px;padding:0 20px;background:none;border:0;color:rgba(255,255,255,.7);font:500 13px/1 Barlow,'Helvetica Neue',Arial,sans-serif;letter-spacing:.27em;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.ddm button:hover,.ddm button:focus-visible{background:rgba(255,255,255,.08);color:#fff;outline:none}
+.ddm button::before{content:"";width:5px;height:1px;background:currentColor;opacity:0}
+.ddm button[aria-checked=true]{color:#fff}
+.ddm button[aria-checked=true]::before{opacity:1;width:11px}
+/* character slider */
+.sl{position:absolute;left:0;width:1440px;height:367px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;touch-action:pan-y;outline:none}
+.sl::-webkit-scrollbar{display:none}
+.sl.drag{cursor:grabbing}
+.sl .row{display:flex;gap:15px;width:max-content;height:367px}
+.sl .card{flex:none;height:367px;overflow:hidden;position:relative}
+.sl .card img{width:100%;height:417px;object-fit:cover;object-position:top;pointer-events:none;transition:transform .6s var(--e)}
+.sl .card:hover img{transform:scale(1.04)}
+/* scroll arrow bounce */
+@keyframes bob{0%,10%{transform:translateY(0)}50%,60%{transform:translateY(8px)}100%{transform:translateY(0)}}
+#arrow{animation:bob 1.7s ease-in-out infinite}
+/* buttons */
+.play .pbg{position:absolute;inset:0;border-radius:4px;background:rgba(0,0,0,.7);transition:background .25s ease-out}
+.play .tri{position:absolute;left:55px;top:20px;width:38px;height:40px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+.play .in{position:absolute;inset:0;transition:transform .25s ease-out}
+.play:hover .in{transform:scale(1.08)}
+.play:hover .pbg{background:rgba(0,0,0,.9)}
+.play:active .in{transform:scale(1.02)}
+.rm .ic{transition:transform .25s ease-out}
+.rm:hover .ic,.rm:focus-visible .ic,.cn:hover .ic{transform:translateX(6px)}
+.cn{cursor:pointer}
+.cn::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,0);transition:box-shadow .25s ease-out;pointer-events:none}
+.cn:hover::after,.cn:focus-within::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.va{box-shadow:inset 0 0 0 1px #292b35;transition:box-shadow .25s ease-out}
+.va:hover,.va:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.va .vl,.va .vr{transition:transform .25s ease-out}
+.va:hover .vl{transform:translateX(-8px)}
+.va:hover .vr{transform:translateX(8px)}
+.ob{box-shadow:inset 0 0 0 1px #fff;transition:background .25s ease-out}
+.ob:hover,.ob:focus-visible{background:rgba(255,255,255,.12)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){
+.js .rv,.js .wipe,.js .zoom>img,#heroImg>img{opacity:1 !important;transform:none !important;clip-path:none !important;transition:none !important}
+#arrow{animation:none}
+.js .tl>span{transform:none !important;transition:none !important}
+}
+/* full-screen menu */
+.mbtn{z-index:5}
+#stage:has(.mbtn:hover) .mt{opacity:.65}
+.mt{transition:opacity .25s}
+.mn{position:fixed;inset:0;z-index:50;background:#111;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);padding:calc(50px*var(--s,1)) max(calc(101px*var(--s,1)),16px) clamp(22px,3.75vw,54px) max(calc(93px*var(--s,1)),16px);clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .9s var(--e),visibility 0s linear .9s;overflow:hidden}
+.mn.open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .9s var(--e)}
+.mn-top{display:flex;justify-content:space-between;align-items:center;gap:24px;height:calc(24px*var(--s,1))}
+.mn-logo{font-size:calc(13px*var(--s,1));line-height:1;gap:calc(9px*var(--s,1))}
+.mn-logo img{width:calc(12px*var(--s,1));height:calc(12px*var(--s,1))}
+.mn-close{display:flex;align-items:center;gap:calc(15px*var(--s,1));background:none;border:0;color:#fff;cursor:pointer;font:500 calc(13px*var(--s,1))/1 Barlow,Arial,sans-serif;letter-spacing:.27em;padding:0;margin-right:calc(-3.5px*var(--s,1))}
+.mn-close .x{position:relative;width:calc(24px*var(--s,1));height:calc(24px*var(--s,1))}
+.mn-close .x::before,.mn-close .x::after{content:"";position:absolute;left:0;top:50%;width:100%;height:1px;background:#fff;transition:transform .4s var(--e)}
+.mn-close .x::before{transform:rotate(45deg)}.mn-close .x::after{transform:rotate(-45deg)}
+.mn-close:hover .x::before{transform:rotate(135deg)}.mn-close:hover .x::after{transform:rotate(45deg)}
+.mn-body{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;min-height:0}
+.mn-links{display:flex;flex-direction:column;gap:clamp(4px,1vw,14px)}
+.mn-links a{display:flex;align-items:center;gap:clamp(14px,2vw,28px);color:#fff;text-decoration:none;width:max-content;max-width:100%;transition:opacity .35s ease-out}
+.mn-links:hover a:not(:hover){opacity:.32}
+.mn-links .no{font:500 13px/1 Barlow,Arial,sans-serif;letter-spacing:.2em;color:rgba(255,255,255,.55);display:flex;align-items:center;gap:8px;min-width:46px}
+.mn-links .no::before{content:"";width:5px;height:1px;background:currentColor;transition:width .3s var(--e)}
+.mn-links a:hover .no{color:#fff}.mn-links a:hover .no::before{width:11px}
+.mn-links .mk{overflow:hidden;display:block;padding-bottom:.08em}
+.mn-links .t{display:block;position:relative;font:400 clamp(44px,min(8.2vw,12.5vh),132px)/1.04 'Playfair Display',Georgia,serif;letter-spacing:-.01em;transform:translateY(110%);transition:transform .9s var(--e)}
+.mn.open .mn-links .t{transform:none;transition-delay:calc(.28s + var(--i)*.08s)}
+.mn-links .t::after{content:"";position:absolute;left:0;right:0;top:55%;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--e)}
+.mn-links a:hover .t::after,.mn-links a:focus-visible .t::after{transform:scaleX(1)}
+.mn-links a:focus-visible{outline:none}
+.mn-pic{position:relative;aspect-ratio:4/3;max-height:100%;width:100%;overflow:hidden;box-shadow:inset 0 0 0 1px #292b35;opacity:0;transform:translateY(30px);transition:opacity .8s ease-out,transform 1s var(--e)}
+.mn.open .mn-pic{opacity:1;transform:none;transition-delay:.45s}
+.mn-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .6s ease-out,transform 1.2s var(--e)}
+.mn-pic img.cur{opacity:1;transform:none}
+.mn-pic::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);pointer-events:none}
+.mn-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;border-top:1px solid #292b35;padding-top:clamp(16px,2vw,26px);opacity:0;transition:opacity .6s ease-out}
+.mn.open .mn-foot{opacity:1;transition-delay:.6s}
+.mn-foot p{margin:0;max-width:440px;font:400 15px/1.6 Barlow,Arial,sans-serif;color:rgba(255,255,255,.75)}
+.mn-foot .lk{display:flex;gap:clamp(20px,3vw,44px)}
+.mn-foot .lk a{color:#fff;text-decoration:none;font:500 12px/1 Barlow,Arial,sans-serif;letter-spacing:.32em;opacity:.8;transition:opacity .2s}
+.mn-foot .lk a:hover{opacity:1}
+@media (max-width:760px){.mn-body{grid-template-columns:minmax(0,1fr)}.mn-pic{display:none}}
+@media (prefers-reduced-motion:reduce){.mn,.mn.open,.mn-links .t,.mn-pic,.mn-foot{transition:none !important}.mn-links .t{transform:none}}
+</style>
+
+<div id="wrap"><div id="stage" aria-label="Mobile Suit Gundam the Witch from Mercury landing page prototype">
+
+<!-- AREA 1 · hero -->
+<div class="hero" id="hero">
+  <div class="l" id="heroImg"><img src="a/heroImg.jpg" alt=""></div>
+  <img class="l" src="a/shadow.png" alt="" style="left:0;top:326px;width:1440px;height:686px">
+
+  <a class="l nav rv hi" href="#v" data-y="1011" aria-label="New video" style="left:1217px;top:122px;width:122px;height:22px;--from:translateX(40px);--d:1.05s">
+    <span class="tx" style="--r:34px">New video</span>
+    <span class="dash" style="left:101px;top:13px;width:5px"></span>
+    <img class="l" src="a/nn1.png" alt="" style="left:112.3px;top:8.9px;width:9px;height:9px">
+  </a>
+  <a class="l nav rv hi" href="#w" data-y="2011" aria-label="World" style="left:1251px;top:154px;width:88px;height:22px;--from:translateX(40px);--d:1.15s">
+    <span class="tx" style="--r:34px">World</span>
+    <span class="dash" style="left:67px;top:13px;width:5px"></span>
+    <img class="l" src="a/nn2.png" alt="" style="left:76.1px;top:8.9px;width:11.5px;height:9px">
+  </a>
+  <a class="l nav rv hi" href="#p" data-y="2941" aria-label="Prologue" style="left:1222px;top:186px;width:117px;height:22px;--from:translateX(40px);--d:1.25s">
+    <span class="tx" style="--r:34px">Prologue</span>
+    <span class="dash" style="left:96px;top:13px;width:5px"></span>
+    <img class="l" src="a/nn3.png" alt="" style="left:105px;top:8.9px;width:11.5px;height:9px">
+  </a>
+  <a class="l nav rv hi" href="#n" data-y="4101" aria-label="News" style="left:1263px;top:218px;width:76px;height:22px;--from:translateX(40px);--d:1.35s">
+    <span class="tx" style="--r:34px">News</span>
+    <span class="dash" style="left:55px;top:13px;width:5px"></span>
+    <img class="l" src="a/nn4.png" alt="" style="left:63.4px;top:8.9px;width:12px;height:9px">
+  </a>
+
+  <h1 class="sr">The Witch... rides a Gundam</h1>
+  <div class="l" aria-hidden="true" style="left:92.4px;top:205.5px;width:346px;height:369px">
+    <div class="tl" style="top:0px;height:78px"><span class="hi" style="--h:78px;top:0;height:78px;background:url(a/title.png) 0 0px/346px 369px no-repeat;--d:0.40s"></span></div>
+    <div class="tl" style="top:93px;height:84px"><span class="hi" style="--h:84px;top:0;height:84px;background:url(a/title.png) 0 -93px/346px 369px no-repeat;--d:0.54s"></span></div>
+    <div class="tl" style="top:192px;height:84px"><span class="hi" style="--h:84px;top:0;height:84px;background:url(a/title.png) 0 -192px/346px 369px no-repeat;--d:0.68s"></span></div>
+    <div class="tl" style="top:290.5px;height:84.5px"><span class="hi" style="--h:84.5px;top:0;height:84.5px;background:url(a/title.png) 0 -290.5px/346px 369px no-repeat;--d:0.82s"></span></div>
+  </div>
+  <img class="l rv hi" src="a/subtitle.png" alt="Broadcasting every Sundays from April 9th at MBS/TBS affiliated 28 Networks nation wide in Japan." style="left:93.9px;top:609.5px;width:389px;height:39px;--d:.9s">
+  <img class="l rv hi" src="a/side1.png" alt="" style="left:1397px;top:0;width:12px;height:1024px;--from:none;--d:1.5s">
+  <a class="l rv hi" href="#v" data-y="1011" aria-label="Scroll to New Video" style="left:690px;top:920px;width:61px;height:52px;--from:translateY(20px);--d:1.5s">
+    <img class="l" id="arrow" src="a/scrollArrow.png" alt="" style="left:24px;top:0;width:13.5px;height:20px">
+    <span class="l tx" style="left:0;width:61px;top:34.9px;text-align:center;text-indent:.27em">Scroll</span>
+  </a>
+  <a class="l rv hi" href="#top" data-y="0" aria-label="Back to top" style="left:93px;top:54px;width:437px;height:17px;--from:translateY(-16px);--d:.6s"><span class="tx logo-t" style="height:17px"><img src="a/star.png" alt="">Mobile Suit Gundam the Witch from Mercury</span></a>
+  <span class="l tx rv hi" style="left:114px;top:955px;--from:translateY(20px);--d:1.6s">If you move forward</span>
+  <span class="l tx rv hi" style="right:calc(101px - .27em);top:955px;--from:translateY(20px);--d:1.6s">You gain two</span>
+  <img class="l rv hi mt" src="a/burger.png" alt="" data-mt style="left:1315px;top:50px;width:24px;height:24px;--from:translateY(-16px);--d:.6s">
+</div>
+<span class="l tx rv hi mt" aria-hidden="true" style="right:calc(139.6px - .27em);top:53.8px;--from:translateY(-16px);--d:.6s">Menu</span>
+
+<button class="l mbtn" id="menuOpen" aria-label="Open menu" aria-controls="menu" aria-expanded="false" style="left:1250px;top:42px;width:98px;height:40px"></button>
+
+<!-- AREA 2 · new video -->
+<div class="bg" style="top:1013px;height:949px;background:#111112"></div>
+<img class="l rv" src="a/dots.png" alt="" style="left:688px;top:1104px;width:66px;height:12px;--from:scale(.6)">
+<div class="l rv zoom" style="left:208px;top:1172px;width:1024px;height:576px;overflow:hidden;--from:translateY(30px)"><img src="a/thumb.jpg" alt="Episode 17 still"></div>
+<h2 class="sr">New Video</h2>
+<img class="l rv" src="a/newVideo.png" alt="" style="left:99.5px;top:1590.3px;width:244px;height:184px;--from:translateX(-40px);--d:.25s">
+<img class="l rv" src="a/ep.png" alt="#17 “Precious Things”" style="left:831.1px;top:1769.5px;width:477.5px;height:63.5px;--d:.4s">
+<img class="l" src="a/side2.png" alt="" style="left:1397px;top:1011px;width:12px;height:1030px">
+<div class="l rv" style="left:648px;top:1420px;width:144px;height:80px;--from:scale(.8);--d:.35s"><button class="l play" aria-label="Play new video" style="inset:0;width:144px;height:80px"><span class="in"><span class="pbg"></span><span class="tri"></span></span></button></div>
+
+<!-- AREA 4 · prologue (painted under area 3, as in the frame) -->
+<img class="l" src="a/a4bg.jpg" alt="" style="left:-1px;top:2941px;width:1443px;height:1151px">
+<h2 class="sr">Prologue</h2>
+<img class="l rv" src="a/prologueLogo.png" alt="The Witch from Mercury Prologue" style="left:503px;top:3187px;width:435.5px;height:160px">
+<img class="l" src="a/side2.png" alt="" style="left:1397px;top:3071px;width:12px;height:1030px">
+<img class="l rv" src="a/a4text.png" alt="Mobile Suit Gundam the Witch from Mercury “PROLOGUE” now streaming on Gundam.info official YouTube channel." style="left:495.8px;top:3369.4px;width:450px;height:39px;--d:.15s">
+<div class="l rv" style="left:224px;top:3469px;width:960px;height:544px;--d:.3s">
+  <img class="l" src="a/vimeo.jpg" alt="Prologue video" style="left:0;top:0;width:960px;height:544px">
+  <button class="l play" aria-label="Play prologue" style="left:408px;top:232px;width:144px;height:80px"><span class="in"><span class="pbg"></span><span class="tri"></span></span></button>
+</div>
+
+<!-- AREA 3 · world -->
+<div class="bg" style="top:2043px;height:1028px;background:#111112"></div>
+<img class="l" src="a/side2.png" alt="" style="left:1397px;top:2041px;width:12px;height:1030px">
+<h2 class="sr">World</h2>
+<img class="l rv" src="a/world.png" alt="" style="left:109.4px;top:2051.4px;width:259px;height:92px;--from:translateX(-40px)">
+<img class="l rv" src="a/textbox.png" alt="A.S.122... An era when a multitude of corporations have entered space and built a huge economic system." style="left:405px;top:2011px;width:905px;height:463px;--d:.2s">
+<div class="l wipe" style="left:0;top:2653.9px;width:1440px;height:417px">
+  <div class="sl" id="slider" tabindex="0" aria-label="Characters, drag or scroll sideways" style="top:0"><div class="row"><div class="card" style="width:360px"><img src="a/c1.jpg" alt="Suletta" draggable="false"></div><div class="card" style="width:359px"><img src="a/c2.jpg" alt="Miorine" draggable="false"></div><div class="card" style="width:361px"><img src="a/c3.jpg" alt="Shaddiq" draggable="false"></div><div class="card" style="width:360px"><img src="a/c4.jpg" alt="Guel" draggable="false"></div><div class="card" style="width:360px"><img src="a/c1.jpg" alt="Suletta" draggable="false"></div><div class="card" style="width:359px"><img src="a/c2.jpg" alt="Miorine" draggable="false"></div><div class="card" style="width:361px"><img src="a/c3.jpg" alt="Shaddiq" draggable="false"></div><div class="card" style="width:360px"><img src="a/c4.jpg" alt="Guel" draggable="false"></div><div class="card" style="width:360px"><img src="a/c1.jpg" alt="Suletta" draggable="false"></div><div class="card" style="width:359px"><img src="a/c2.jpg" alt="Miorine" draggable="false"></div><div class="card" style="width:361px"><img src="a/c3.jpg" alt="Shaddiq" draggable="false"></div><div class="card" style="width:360px"><img src="a/c4.jpg" alt="Guel" draggable="false"></div></div></div>
+  <img class="l" src="a/stripOverlay.png" alt="" style="left:0;top:0;width:1440px;height:417px;pointer-events:none">
+  <span class="l" style="left:0;top:367px;width:1440px;height:50px;background:#111112"></span>
+</div>
+<span class="l" style="left:1403px;top:3021px;width:1px;height:50px;background:#fff"></span>
+
+<!-- AREA 5 · news -->
+<div class="bg" style="top:4104px;height:800px;background:#111112"></div>
+<img class="l" src="a/side5.png" alt="" style="left:1397px;top:4101px;width:12px;height:803px">
+<h2 class="sr">News</h2>
+<img class="l rv" src="a/news.png" alt="" style="left:605.8px;top:4183.3px;width:228px;height:85px">
+<div class="l rv cn" style="left:141px;top:4307px;width:544px;height:353px;--d:.1s">
+  <img class="l" src="a/art1.png" alt="May 10, 2023. Regarding the Streaming Schedule of “Mobile Suit Gundam the Witch from Mercury”" style="left:0;top:0;width:544px;height:353px">
+  <a class="l rm" href="#n" style="left:318px;top:304px;width:180px;height:24px;display:flex;align-items:center;justify-content:flex-end;gap:15px" aria-label="Read more"><span class="tx tr">Read more</span><img class="ic" src="a/rmIcon.png" alt="" style="width:24px;height:24px;display:block"></a>
+</div>
+<div class="l rv cn" style="left:755px;top:4307px;width:544px;height:353px;--d:.22s">
+  <img class="l" src="a/art2.png" alt="May 10, 2023. Streaming information of “Mobile Suit Gundam the Witch from Mercury” Season 2." style="left:0;top:0;width:544px;height:353px">
+  <a class="l rm" href="#n" style="left:318px;top:304px;width:180px;height:24px;display:flex;align-items:center;justify-content:flex-end;gap:15px" aria-label="Read more"><span class="tx tr">Read more</span><img class="ic" src="a/rmIcon.png" alt="" style="width:24px;height:24px;display:block"></a>
+</div>
+<div class="l rv" style="left:143px;top:4715px;width:1156px;height:60px;--d:.3s">
+  <a class="l va" href="#n" aria-label="View all news" style="inset:0;width:1156px;height:60px">
+    <span class="row-c" style="gap:19px"><img class="vl" src="a/viewL.png" alt="" style="width:12px;height:12px;display:block"><span class="tx tr">View all news</span><img class="vr" src="a/viewR.png" alt="" style="width:12px;height:12px;display:block"></span>
+  </a>
+</div>
+
+<!-- AREA 6 · footer -->
+<img class="l" src="a/side6.png" alt="" style="left:1397px;top:4904px;width:12px;height:215px">
+<div class="l rv" style="left:143px;top:4877px;width:1156px;height:137px">
+  <img class="l" src="a/a6box.png" alt="Sunrise, Gundam.info. Unauthorized reproduction of contents, including text and images, is strictly prohibited." style="left:0;top:0;width:1156px;height:137px">
+  <span class="l" style="left:956px;top:87px;width:114px;height:1px;background:#000"></span>
+</div>
+<span class="l tx rv" style="left:143px;top:5051px;color:#f4f4f4;--d:.15s">© Sotsu・Sunrise・MBS</span>
+<div class="dd rv" id="ddFoot" style="left:1064px;top:5036px;width:177px;height:46px;--d:.2s">
+  <button class="ddb ob" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="row-c" style="gap:14px"><img src="a/langIcon.png" alt="" style="width:24px;height:24px;display:block"><span class="tx" style="color:#f4f4f4;display:flex;align-items:center">Language<span class="chev"></span></span></span></button>
+  <ul class="ddm" role="menu"></ul>
+</div>
+<a class="l ob rv" href="#top" data-noscroll aria-label="Twitter" style="left:1253px;top:5036px;width:46px;height:46px;--d:.28s"><img class="l" src="a/twInner.png" alt="" style="left:11px;top:11px;width:24px;height:24px"></a>
+
+</div></div>
+
+<div class="mn" id="menu" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="mn-top"><span class="tx logo-t mn-logo"><img src="a/star.png" alt="">Mobile Suit Gundam the Witch from Mercury</span><button class="mn-close" id="menuClose">CLOSE<span class="x"></span></button></div>
+  <div class="mn-body">
+    <nav class="mn-links" aria-label="Sections">
+      <a href="#v" data-y="1011" data-p="0" style="--i:0"><span class="no">01</span><span class="mk"><span class="t">New Video</span></span></a>
+      <a href="#w" data-y="2011" data-p="1" style="--i:1"><span class="no">02</span><span class="mk"><span class="t">World</span></span></a>
+      <a href="#p" data-y="2941" data-p="2" style="--i:2"><span class="no">03</span><span class="mk"><span class="t">Prologue</span></span></a>
+      <a href="#n" data-y="4101" data-p="3" style="--i:3"><span class="no">04</span><span class="mk"><span class="t">News</span></span></a>
+    </nav>
+  </div>
+  <div class="mn-foot"><p>Broadcasting every Sundays from April 9th at MBS/TBS affiliated 28 Networks nation wide in Japan.</p><div class="lk"><a href="#top" data-l>SELECT LANGUAGE</a><a href="#top" data-l>TWITTER</a></div></div>
+</div>
+
+<script>
+{
+const root=document.documentElement;root.classList.add('js');
+const wrap=document.getElementById('wrap'),stage=document.getElementById('stage'),hero=document.getElementById('hero'),heroImg=document.getElementById('heroImg');
+let s=1;
+const fit=()=>{s=wrap.clientWidth/1440;stage.style.transform='scale('+s+')';root.style.setProperty('--s',s);wrap.style.height=(5119*s)+'px';};
+fit();addEventListener('resize',fit);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// intro
+const intro=()=>{hero.classList.add('ready');stage.classList.add('go');document.querySelectorAll('.hi').forEach(el=>el.classList.add('on'));};
+const img=heroImg.querySelector('img');
+const start=()=>requestAnimationFrame(()=>requestAnimationFrame(intro));
+if(img.complete)start();else{img.addEventListener('load',start);img.addEventListener('error',start);}
+setTimeout(intro,2500);
+// language dropdowns
+const langs=['ENGLISH','日本語','简体中文','繁體中文','한국어'];let cur=0;
+const dds=[...document.querySelectorAll('.dd')];
+const paint=()=>dds.forEach(dd=>{dd.querySelector('.ddm').innerHTML=langs.map((l,i)=>'<li role="none"><button role="menuitemradio" aria-checked="'+(i===cur)+'" data-i="'+i+'">'+l+'</button></li>').join('');});
+paint();
+const closeAll=except=>dds.forEach(dd=>{if(dd!==except){dd.classList.remove('open');dd.querySelector('.ddb').setAttribute('aria-expanded','false');}});
+dds.forEach(dd=>{const b=dd.querySelector('.ddb');
+ b.addEventListener('click',e=>{e.stopPropagation();const o=!dd.classList.contains('open');closeAll(dd);dd.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));if(o)dd.querySelector('[aria-checked=true]').focus({preventScroll:true});});
+ dd.querySelector('.ddm').addEventListener('click',e=>{const it=e.target.closest('button[data-i]');if(!it)return;e.stopPropagation();cur=+it.dataset.i;paint();closeAll();b.focus({preventScroll:true});});
+});
+document.addEventListener('click',()=>closeAll());
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+// character slider: loops, drags, scrolls, pauses on hover
+const sl=document.getElementById('slider');
+if(sl){const setW=1500;let pos=setW,paused=false,dragging=false,lx=0,last=performance.now();sl.scrollLeft=pos;
+ const norm=()=>{if(pos<setW*.5)pos+=setW;else if(pos>setW*1.5)pos-=setW;};
+ const tick=now=>{const dt=Math.min(64,now-last);last=now;if(!paused&&!dragging&&!reduce)pos+=dt*.03;norm();sl.scrollLeft=pos;requestAnimationFrame(tick);};
+ requestAnimationFrame(tick);
+ sl.addEventListener('scroll',()=>{if(Math.abs(sl.scrollLeft-pos)>2&&!dragging)pos=sl.scrollLeft;},{passive:true});
+ sl.addEventListener('pointerenter',()=>paused=true);sl.addEventListener('pointerleave',()=>{paused=false;dragging=false;sl.classList.remove('drag');});
+ sl.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;sl.classList.add('drag');sl.setPointerCapture(e.pointerId);});
+ sl.addEventListener('pointermove',e=>{if(!dragging)return;pos-=(e.clientX-lx)/s;lx=e.clientX;});
+ const up=()=>{dragging=false;sl.classList.remove('drag');};sl.addEventListener('pointerup',up);sl.addEventListener('pointercancel',up);
+ sl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){pos+=375;e.preventDefault();}if(e.key==='ArrowLeft'){pos-=375;e.preventDefault();}});
+}
+// full-screen menu
+const mn=document.getElementById('menu'),mo=document.getElementById('menuOpen'),mc=document.getElementById('menuClose');
+const pics=[...mn.querySelectorAll('.mn-pic img')];
+const setMenu=o=>{mn.classList.toggle('open',o);mn.setAttribute('aria-hidden',String(!o));mo.setAttribute('aria-expanded',String(o));document.documentElement.style.overflow=o?'hidden':'';if(o){setTimeout(()=>mc.focus({preventScroll:true}),50);}else mo.focus({preventScroll:true});};
+mo.addEventListener('click',e=>{e.stopPropagation();closeAll();setMenu(true);});
+mc.addEventListener('click',()=>setMenu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mn.classList.contains('open'))setMenu(false);});
+mn.querySelectorAll('.mn-links a').forEach(a=>{
+ const show=()=>pics.forEach((p,i)=>p.classList.toggle('cur',i===+a.dataset.p));
+ a.addEventListener('mouseenter',show);a.addEventListener('focus',show);
+ a.addEventListener('click',e=>{e.preventDefault();setMenu(false);const y=+a.dataset.y;setTimeout(()=>{const top=wrap.getBoundingClientRect().top+scrollY+y*s;scrollTo({top,behavior:reduce?'auto':'smooth'});},reduce?0:450);});
+});
+mn.querySelectorAll('[data-l]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+// scroll reveals
+const items=[...document.querySelectorAll('.rv:not(.hi),.wipe,.zoom')];
+if(reduce||!('IntersectionObserver' in window)){items.forEach(el=>el.classList.add('on'));}
+else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}}),{rootMargin:'0px 0px -40px 0px'});items.forEach(el=>io.observe(el));}
+// hero parallax
+const bottom=()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-8)items.forEach(el=>el.classList.add('on'));};
+addEventListener('scroll',bottom,{passive:true});
+const par=()=>{const y=scrollY/s;if(y<1100&&!reduce)heroImg.style.transform='translateY('+(y*.25)+'px)';};
+addEventListener('scroll',par,{passive:true});
+// smooth scroll links (nav, scroll cue, logo)
+document.querySelectorAll('a[data-y]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const top=wrap.getBoundingClientRect().top+scrollY+(+a.dataset.y)*s;scrollTo({top,behavior:reduce?'auto':'smooth'});}));
+document.querySelectorAll('a[href="#n"]:not([data-y]),a[data-noscroll]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+}
+</script>
